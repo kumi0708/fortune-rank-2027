@@ -9,6 +9,8 @@
 | [テレビ番組版](https://kumi0708.github.io/fortune-rank-2027/tv/)・上田と女が吠える夜 | 144通り | 生年月日 |
 | [モデルプレス版](https://kumi0708.github.io/fortune-rank-2027/modelpress/) | 576通り | 生年月日＋血液型（不明にも対応） |
 
+![統合版アーキテクチャ](docs/integration-flow.svg)
+
 ## 使い方
 1. トップ画面で診断タイプを選ぶ。
 2. 生年月日を入力。モデルプレス版の場合は血液型も選ぶ。
@@ -49,7 +51,7 @@ node test.js
 ```
 - テレビ番組版：144順位すべての一意性、星座の境界日、うるう年、無効日付、サンプル順位。
 - モデルプレス版：1,785件のロジックアサーション（576順位を検証）。公式記事HTMLの手元のコピーで再検証する場合は `python3 modelpress/tools/convert.py source.html`。
-- [統合版ブラウザ検証](https://kumi0708.github.io/fortune-rank-2027/tools/ui-smoke.html) は320/390/1360pxでトップと両診断の挙動を検査します。個別版のテストも `tv/tools/ui-smoke.html` と `modelpress/tests/ui-smoke.html` に保存。
+- [統合版ブラウザ検証](https://kumi0708.github.io/fortune-rank-2027/tools/ui-smoke.html) は320/390/1360pxでトップと両診断の挙動を検査します。公開ブラウザで **75項目合格・0失敗**（320/390/1360px、順位・血液型不明・切替・共有先・横スクロールなど）。個別版のテストも `tv/tools/ui-smoke.html` と `modelpress/tests/ui-smoke.html` に保存。
 
 ## 出典・注意事項
 - テレビ番組版：[上田と女が吠える夜【公式】2027年投稿](https://x.com/hoeruyoru_ntv/status/2138830067690074253)（提供された3枚の画像を2027-01-01に照合）

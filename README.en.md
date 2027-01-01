@@ -11,6 +11,8 @@ Two independent, unofficial ranking lookup modes in one repository.
 
 Choose an edition on the home page, enter input and see the corresponding published rank. The switcher returns to the home or opens the other edition. Optional X sharing links to the respective mode. Birth dates are neither submitted nor stored.
 
+![Unified architecture](docs/integration-flow.svg)
+
 ## Original lookup screens
 
 TV edition, before adding the common switcher:
@@ -36,7 +38,7 @@ Modelpress edition, before adding the common switcher:
 - Unknown blood type displays four rankings in the Modelpress edition.
 - Responsive console UI based on [Anime Design Skills](https://github.com/TakuroFukamizu/anime-design-skills).
 - Run `python3 -m http.server 8000` for a local preview and `node test.js` for both logic suites (144 rank coverage plus 1,785 Modelpress assertions).
-- [Unified browser smoke test](https://kumi0708.github.io/fortune-rank-2027/tools/ui-smoke.html) covers home and both modes across 320/390/1360px; original per-mode tests remain available.
+- [Unified browser smoke test](https://kumi0708.github.io/fortune-rank-2027/tools/ui-smoke.html) covers home and both modes across 320/390/1360px (**75 passed, 0 failed**, verified on the live site); original per-mode tests remain available.
 
 ## Attribution
 
