@@ -20,7 +20,7 @@ $('birth').addEventListener('submit',e=>{e.preventDefault();try{
  $('fill').style.width=((145-r.rank)/144*100)+'%';
  $('message').textContent=r.rank===1?'144通りの中で1位！':r.rank===144?'今年も自分のペースで楽しもう。':'144通り中 '+r.rank+' 位。';
  $('status').textContent='02 / RESULT';$('placeholder').hidden=true;$('details').hidden=false;$('error').textContent='';
- const shareText='2027年の運勢ランキングは '+r.rank+'位 / 144位！ '+r.animal+' × '+r.sign+' #2027年運勢ランキング';
- $('share').href='https://twitter.com/intent/tweet?'+new URLSearchParams({text:shareText,url:'https://kumi0708.github.io/fortune-rank-2027/'}).toString();
+ const shareText='2027年の運勢ランキング（テレビ番組版）は '+r.rank+'位 / 144位！ '+r.animal+' × '+r.sign+' #2027年運勢ランキング';
+ $('share').href='https://twitter.com/intent/tweet?'+new URLSearchParams({text:shareText,url:'https://kumi0708.github.io/fortune-rank-2027/tv/'}).toString();
  }catch(err){reset();$('error').textContent=err.message}
 });

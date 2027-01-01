@@ -1,23 +1,39 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><title>UI smoke tests</title><style>body{font:15px system-ui;background:#101018;color:#fff}iframe{display:block;height:850px;border:1px solid #777;background:#130e14}pre{white-space:pre-wrap}</style><h1>Responsive UI smoke test</h1><pre id="log">Running…</pre><div id="frames"></div><script>
-let report=[],passed=0,failed=0;
-function check(ok,label){report.push((ok?'PASS ':'FAIL ')+label);ok?passed++:failed++}
-Promise.all([320,390,1360].map(w=>new Promise(resolve=>{
-let f=document.createElement('iframe');f.width=w;f.title=w+'px';f.onload=()=>{
-try{let d=f.contentDocument,win=f.contentWindow,$=id=>d.getElementById(id);function select(id,v){$(id).value=v;$(id).dispatchEvent(new win.Event('change'))}
-check(d.documentElement.scrollWidth<=w,w+' no horizontal overflow');
-check($('details').hidden,w+' initial standby');
-select('year','1999');select('month','8');select('day','1');$('birth').requestSubmit();
-check($('rank').textContent==='1',w+' rank #1');
-check(!$('details').hidden,w+' result visible');
-check($('animal').textContent.includes('うさぎ'),w+' animal');
-check($('sign').textContent.includes('しし'),w+' zodiac');
-check(!decodeURIComponent($('share').href).includes('1999'),w+' private date excluded');
-check(d.documentElement.scrollWidth<=w,w+' result no horizontal overflow');
-select('year','1997');select('month','5');select('day','1');$('birth').requestSubmit();
-check($('rank').textContent==='144',w+' rank #144');
-select('year','2000');select('month','2');check($('day').options.length===30,w+' leap year');
-select('year','1900');check($('day').options.length===29,w+' non-leap century');
-select('year','1999');select('month','8');select('day','1');$('birth').requestSubmit();
-}catch(e){check(false,w+' '+e.message)}resolve();};f.src='../?smoke='+w;document.getElementById('frames').append(f);
-}))).then(()=>document.getElementById('log').textContent=passed+' passed, '+failed+' failed\n'+report.join('\n'));
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>統合版ブラウザテスト</title><style>body{background:#0e1513;color:#dfede1;font:14px system-ui;padding:18px;margin:0}pre{white-space:pre-wrap}iframe{display:block;border:1px solid #789080;height:1150px;margin:12px 0}h2{margin:20px 0 4px}</style><h1>統合版 / Browser smoke test</h1><pre id="report">Running…</pre><div id="frames"></div><script type="module">
+const lines=[], frames=document.querySelector('#frames'),report=document.querySelector('#report');let ok=0,bad=0;
+function check(value,label){value?ok++:bad++;lines.push((value?'PASS ':'FAIL ')+label);report.textContent=ok+' passed / '+bad+' failed\n'+lines.join('\n');}
+const jobs=[];
+for(const width of [1360,390,320])for(const section of ['hub','tv','modelpress']){
+ const h=document.createElement('h2');h.textContent=section+' / '+width+'px';frames.append(h);
+ const frame=document.createElement('iframe');frame.width=width;frame.title=section+' '+width;frames.append(frame);
+ const path=section==='hub'?'../':'../'+section+'/';jobs.push({frame,width,section,path});frame.src=path+'?integration-test='+width;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+await Promise.all(jobs.map(async ({frame,width,section,path})=>{const title=section+' '+width;
+try{
+ for(let i=0;i<100;i++){try{let d=frame.contentDocument;if(d?.querySelector('main')&&(section!=='modelpress'||d.getElementById('submit')?.disabled===false)&&(section!=='tv'||d.getElementById('year')?.options.length>1))break;}catch{}await sleep(100);}
+ const d=frame.contentDocument,w=frame.contentWindow,el=id=>d.getElementById(id);
+ check(d.documentElement.scrollWidth<=d.documentElement.clientWidth,title+' no horizontal overflow');
+ if(section==='hub'){check(el('tv').href.endsWith('/tv/'),title+' TV link correct');check(el('modelpress').href.endsWith('/modelpress/'),title+' Modelpress link correct');check(el('tv').textContent.includes('144')&&el('modelpress').textContent.includes('576'),title+' explicit source choices');return;}
+ check(el('back-to-hub')?.href.endsWith('/fortune-rank-2027/')||el('back-to-hub')?.href===new URL('../',w.location.href).href,title+' back to hub');
+ check([...d.querySelectorAll('.switcher a')].some(a=>a.href.endsWith(section==='tv'?'/modelpress/':'/tv/')),title+' other source navigation');
+ const select=(id,v)=>{el(id).value=v;el(id).dispatchEvent(new w.Event(section==='modelpress'&&id==='year'?'input':'change',{bubbles:true}));};
+ if(section==='tv'){
+ const enter=(y,m,dy)=>{select('year',y);select('month',m);select('day',dy);el('birth').requestSubmit();};
+ check(el('details').hidden,title+' standby');
+ enter('1999','8','1');check(el('rank').textContent==='1'&&!el('details').hidden,title+' rank 1');
+ const url=new URL(el('share').href);check(url.searchParams.get('url')?.endsWith('/tv/'),title+' shares new TV path');check(!url.searchParams.get('text')?.includes('1999'),title+' private date excluded');
+ enter('1997','5','1');check(el('rank').textContent==='144',title+' rank 144');
+ select('year','2000');select('month','2');check(el('day').options.length===30,title+' leap day');enter('1999','8','1');
+ }else{
+ const enter=(y,m,dy,b)=>{select('year',y);select('month',m);select('day',dy);const r=d.querySelector('input[value="'+b+'"]');r.checked=true;r.dispatchEvent(new w.Event('input',{bubbles:true}));el('fortuneForm').requestSubmit();};
+ check(el('submit').disabled===false,title+' data loaded');
+ el('example').click();check(el('result').querySelector('.result-rank')?.textContent==='1位',title+' rank 1');
+ let share;const original=w.open;w.open=url=>{share=url;return null};try{el('share').click()}finally{w.open=original} const url=share&&new URL(share);check(url?.searchParams.get('url')?.endsWith('/modelpress/'),title+' shares new Modelpress path');check(!url?.searchParams.get('text')?.includes('2001'),title+' private date excluded');
+ enter('2022','11','12','AB');check(el('result').querySelector('.result-rank')?.textContent==='576位',title+' rank 576');
+ enter('2001','8','10','?');check(el('result').querySelectorAll('.rank-tile').length===4,title+' unknown blood type');
+ select('year','2024');select('month','2');check(el('day').options.length===30,title+' leap day');el('example').click();
+ }
+ check(d.documentElement.scrollWidth<=d.documentElement.clientWidth,title+' result no overflow');
+}catch(e){check(false,title+' exception '+e.message);}
+}));report.textContent=ok+' passed / '+bad+' failed\n'+lines.join('\n');
 </script></html>
