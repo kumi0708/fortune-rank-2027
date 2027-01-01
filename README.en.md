@@ -5,6 +5,8 @@ Enter your birth date to look up your animal year, Western zodiac sign and 2027 
 
 ![Lookup flow](docs/flow.svg)
 
+[Responsive browser smoke test](https://kumi0708.github.io/fortune-rank-2027/tools/ui-smoke.html): 320/390/1360px.
+
 ## Implementation
 - Static HTML, CSS and JavaScript, no backend, API or build dependencies.
 - Gregorian calendar year modulo 12; conventional fixed-date zodiac boundaries; 12 × 12 direct rank lookup.

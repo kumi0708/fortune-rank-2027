@@ -18,6 +18,9 @@
 - うるう年・無効日・星座の境界日を検証。誕生日の送信・保存なし。
 - [Anime Design Skills](https://github.com/TakuroFukamizu/anime-design-skills) のコンソール設計原則を参考に、順位の数字を主役にしたオリジナルUI。
 
+## レスポンシブ検証
+[ブラウザUI検証ページ](https://kumi0708.github.io/fortune-rank-2027/tools/ui-smoke.html) は320/390/1360pxの実アプリを読み込み、結果と画面幅をチェックします。
+
 ## 実行・テスト
 `python3 -m http.server 8000` で起動し http://localhost:8000 を開く。`node test.js` でテスト。GitHub Pagesはmainのルートを公開。
 
